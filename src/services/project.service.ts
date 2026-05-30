@@ -1,0 +1,99 @@
+import {
+    createProjectRepo,
+    deleteProjectRepo,
+    getProjectByIdRepo,
+    getProjectsRepo,
+    getTaskCountsRepo,
+    updateProjectRepo,
+} from "../repositories/project.repository";
+
+export const createProjectService =
+    async (
+        organizationId: number,
+        data: any
+    ) => {
+        return createProjectRepo({
+            ...data,
+            organizationId,
+        });
+    };
+
+export const getProjectsService =
+    async (
+        organizationId: number,
+        limit: number,
+        offset: number
+    ) => {
+        return getProjectsRepo(
+            organizationId,
+            limit,
+            offset
+        );
+    };
+
+export const getProjectByIdService =
+    async (
+        projectId: number,
+        organizationId: number
+    ) => {
+        const project =
+            await getProjectByIdRepo(
+                projectId,
+                organizationId
+            );
+
+        if (!project) {
+            throw new Error("Project not found");
+        }
+
+        const taskCounts =
+            await getTaskCountsRepo(projectId);
+
+        return {
+            ...project,
+            taskCounts,
+        };
+
+    };
+
+export const updateProjectService =
+    async (
+        projectId: number,
+        organizationId: number,
+        data: any
+    ) => {
+        const existingProject =
+            await getProjectByIdRepo(
+                projectId,
+                organizationId
+            );
+
+        if (!existingProject) {
+            throw new Error("Project not found");
+        }
+
+        return updateProjectRepo(
+            projectId,
+            data
+        );
+
+    };
+
+export const deleteProjectService =
+    async (
+        projectId: number,
+        organizationId: number
+    ) => {
+        const existingProject =
+            await getProjectByIdRepo(
+                projectId,
+                organizationId
+            );
+
+        if (!existingProject) {
+            throw new Error("Project not found");
+        }
+
+        await deleteProjectRepo(projectId);
+
+    };
