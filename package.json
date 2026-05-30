@@ -7,13 +7,15 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "generate": "drizzle-kit generate",
-    "migrate": "drizzle-kit migrate"
+    "migrate": "drizzle-kit migrate",
+    "seed": "tsx src/seed/seed.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@faker-js/faker": "^9.9.0",
     "@fastify/jwt": "^10.1.0",
     "bcrypt": "^6.0.0",
     "dotenv": "^17.4.2",

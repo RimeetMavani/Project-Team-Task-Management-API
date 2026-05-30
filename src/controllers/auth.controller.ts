@@ -14,59 +14,44 @@ export const registerController = async (
     request: FastifyRequest,
     reply: FastifyReply
 ) => {
-    try {
-        const body = registerSchema.parse(
-            request.body
-        );
+    const body = registerSchema.parse(
+        request.body
+    );
 
-        const user = await registerService(body);
+    const user = await registerService(body);
 
-        const token = await reply.jwtSign({
-            id: user.id,
-            organizationId: user.organizationId,
-            role: user.role,
-        });
+    const token = await reply.jwtSign({
+        id: user.id,
+        organizationId: user.organizationId,
+        role: user.role,
+    });
 
-        return reply.status(201).send({
+    return reply.status(201).send({
+        data: {
             token,
-        });
-
-    } catch (error: any) {
-        return reply.status(400).send({
-            error: {
-                message: error.message,
-            },
-        });
-    }
+        },
+    });
 };
 
 export const loginController = async (
     request: FastifyRequest,
     reply: FastifyReply
 ) => {
-    try {
-        const body = loginSchema.parse(
-            request.body
-        );
+    const body = loginSchema.parse(
+        request.body
+    );
 
-        const user = await loginService(body);
+    const user = await loginService(body);
 
-        const token = await reply.jwtSign({
-            id: user.id,
-            organizationId: user.organizationId,
-            role: user.role,
-        });
+    const token = await reply.jwtSign({
+        id: user.id,
+        organizationId: user.organizationId,
+        role: user.role,
+    });
 
-        return reply.send({
+    return reply.send({
+        data: {
             token,
-        });
-
-
-    } catch (error: any) {
-        return reply.status(400).send({
-            error: {
-                message: error.message,
-            },
-        });
-    }
+        },
+    });
 };
