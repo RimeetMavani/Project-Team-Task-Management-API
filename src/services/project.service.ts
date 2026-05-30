@@ -7,6 +7,8 @@ import {
     updateProjectRepo,
 } from "../repositories/project.repository";
 
+import { AppError } from "../utils/app-error";
+
 export const createProjectService =
     async (
         organizationId: number,
@@ -43,7 +45,11 @@ export const getProjectByIdService =
             );
 
         if (!project) {
-            throw new Error("Project not found");
+            throw new AppError(
+                404,
+                "PROJECT_NOT_FOUND",
+                "Project not found"
+            );
         }
 
         const taskCounts =
@@ -69,7 +75,11 @@ export const updateProjectService =
             );
 
         if (!existingProject) {
-            throw new Error("Project not found");
+            throw new AppError(
+                404,
+                "PROJECT_NOT_FOUND",
+                "Project not found"
+            );
         }
 
         return updateProjectRepo(
@@ -91,7 +101,11 @@ export const deleteProjectService =
             );
 
         if (!existingProject) {
-            throw new Error("Project not found");
+            throw new AppError(
+                404,
+                "PROJECT_NOT_FOUND",
+                "Project not found"
+            );
         }
 
         await deleteProjectRepo(projectId);

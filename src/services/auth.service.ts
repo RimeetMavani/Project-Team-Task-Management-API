@@ -5,6 +5,7 @@ import {
     createUserRepo,
     findUserByEmailRepo,
 } from "../repositories/auth.repository";
+import { AppError } from "../utils/app-error";
 
 import { db } from "../db";
 
@@ -15,7 +16,11 @@ export const registerService = async (
         await findUserByEmailRepo(data.email);
 
     if (existingUser) {
-        throw new Error("Email already exists");
+        throw new AppError(
+            404,
+            "EMAIL_ALREADY_EXISTS",
+            "Email already exists"
+        );
     }
 
     return await db.transaction(async (tx) => {
@@ -48,7 +53,11 @@ export const loginService = async (
     );
 
     if (!user) {
-        throw new Error("Invalid credentials");
+        throw new AppError(
+            401,
+            "INVALID_CREDENTIALS",
+            "Invalid credentials"
+        );
     }
 
     const isPasswordCorrect =
@@ -58,7 +67,11 @@ export const loginService = async (
         );
 
     if (!isPasswordCorrect) {
-        throw new Error("Invalid credentials");
+        throw new AppError(
+            401,
+            "INVALID_CREDENTIALS",
+            "Invalid credentials"
+        );
     }
 
     return user;

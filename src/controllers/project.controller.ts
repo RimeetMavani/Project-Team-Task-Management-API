@@ -22,27 +22,21 @@ export const createProjectController =
         request: FastifyRequest,
         reply: FastifyReply
     ) => {
-        try {
-            const body =
-                createProjectSchema.parse(
-                    request.body
-                );
 
-            const result =
-                await createProjectService(
-                    request.user.organizationId,
-                    body
-                );
+        const body =
+            createProjectSchema.parse(
+                request.body
+            );
 
-            return reply.status(201).send(result);
-        } catch (error: any) {
-            return reply.status(400).send({
-                error: {
-                    message: error.message,
-                },
-            });
-        }
+        const result =
+            await createProjectService(
+                request.user.organizationId,
+                body
+            );
 
+        return reply.status(201).send({
+            data: result,
+        });
     };
 
 export const getProjectsController =
@@ -50,36 +44,27 @@ export const getProjectsController =
         request: FastifyRequest,
         reply: FastifyReply
     ) => {
-        try {
-            const query =
-                projectListQuerySchema.parse(
-                    request.query
-                );
 
-            const result =
-                await getProjectsService(
-                    request.user.organizationId,
-                    query.limit,
-                    query.offset
-                );
+        const query =
+            projectListQuerySchema.parse(
+                request.query
+            );
 
-            return reply.send({
-                data: result.data,
+        const result =
+            await getProjectsService(
+                request.user.organizationId,
+                query.limit,
+                query.offset
+            );
 
-                pagination: {
-                    total: result.total,
-                    limit: query.limit,
-                    offset: query.offset,
-                },
-            });
-        } catch (error: any) {
-            return reply.status(400).send({
-                error: {
-                    message: error.message,
-                },
-            });
-        }
-
+        return reply.send({
+            data: result.data,
+            pagination: {
+                total: result.total,
+                limit: query.limit,
+                offset: query.offset,
+            },
+        });
     };
 
 export const getProjectByIdController =
@@ -89,22 +74,16 @@ export const getProjectByIdController =
         }>,
         reply: FastifyReply
     ) => {
-        try {
-            const result =
-                await getProjectByIdService(
-                    Number(request.params.id),
-                    request.user.organizationId
-                );
 
-            return reply.send(result);
-        } catch (error: any) {
-            return reply.status(404).send({
-                error: {
-                    message: error.message,
-                },
-            });
-        }
+        const result =
+            await getProjectByIdService(
+                Number(request.params.id),
+                request.user.organizationId
+            );
 
+        return reply.send({
+            data: result,
+        });
     };
 
 export const updateProjectController =
@@ -114,28 +93,22 @@ export const updateProjectController =
         }>,
         reply: FastifyReply
     ) => {
-        try {
-            const body =
-                updateProjectSchema.parse(
-                    request.body
-                );
 
-            const result =
-                await updateProjectService(
-                    Number(request.params.id),
-                    request.user.organizationId,
-                    body
-                );
+        const body =
+            updateProjectSchema.parse(
+                request.body
+            );
 
-            return reply.send(result);
-        } catch (error: any) {
-            return reply.status(400).send({
-                error: {
-                    message: error.message,
-                },
-            });
-        }
+        const result =
+            await updateProjectService(
+                Number(request.params.id),
+                request.user.organizationId,
+                body
+            );
 
+        return reply.send({
+            data: result,
+        });
     };
 
 export const deleteProjectController =
@@ -145,19 +118,11 @@ export const deleteProjectController =
         }>,
         reply: FastifyReply
     ) => {
-        try {
-            await deleteProjectService(
-                Number(request.params.id),
-                request.user.organizationId
-            );
 
-            return reply.status(204).send();
-        } catch (error: any) {
-            return reply.status(400).send({
-                error: {
-                    message: error.message,
-                },
-            });
-        }
+        await deleteProjectService(
+            Number(request.params.id),
+            request.user.organizationId
+        );
 
+        return reply.status(204).send();
     };
