@@ -32,7 +32,8 @@ export const createCommentController =
             await createCommentService(
                 taskId,
                 request.user.id,
-                body.body
+                body.body,
+                request.user.organizationId
             );
 
         return reply
@@ -60,7 +61,8 @@ export const getCommentsController =
             await getCommentsService(
                 taskId,
                 query.limit,
-                query.offset
+                query.offset,
+                request.user.organizationId
             );
 
         return reply.send({
@@ -83,7 +85,8 @@ export const deleteCommentController =
                 (request.params as any).id
             ),
             request.user.id,
-            request.user.role
+            request.user.role,
+            request.user.organizationId
         );
 
         return reply.status(204).send();

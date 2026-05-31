@@ -13,20 +13,20 @@ import { authMiddleware } from "../middleware/auth.middleware";
 import { roleMiddleware } from "../middleware/role.middleware";
 
 export async function taskRoutes(fastify: FastifyInstance) {
-    fastify.get("/:projectId/tasks", {
+    fastify.get("/projects/:projectId/tasks", {
         preHandler: [authMiddleware],
     }, getTasksController);
 
-    fastify.post("/:projectId/tasks", {
+    fastify.post("/projects/:projectId/tasks", {
         preHandler: [authMiddleware, roleMiddleware(["admin", "member"])],
     }, createTaskController);
 
-    fastify.patch("/bulk", {
+    fastify.patch("/tasks/bulk", {
         preHandler: [authMiddleware, roleMiddleware(["admin", "member"])],
     }, bulkUpdateTaskController);
 
     fastify.get(
-        "/:id",
+        "/tasks/:id",
         {
             preHandler: [authMiddleware],
         },
@@ -34,7 +34,7 @@ export async function taskRoutes(fastify: FastifyInstance) {
     );
 
     fastify.patch(
-        "/:id",
+        "/tasks/:id",
         {
             preHandler: [
                 authMiddleware,
@@ -45,7 +45,7 @@ export async function taskRoutes(fastify: FastifyInstance) {
     );
 
     fastify.delete(
-        "/:id",
+        "/tasks/:id",
         {
             preHandler: [
                 authMiddleware,

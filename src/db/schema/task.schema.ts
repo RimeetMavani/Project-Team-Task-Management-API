@@ -6,7 +6,16 @@ import {
     integer,
     index,
     date,
+    customType,
 } from "drizzle-orm/pg-core";
+import { sql, SQL } from "drizzle-orm";
+
+export const tsvector = customType<{ data: string }>({
+    dataType() {
+        return "tsvector";
+    },
+});
+
 
 import { projects } from "./project.schema";
 import { users } from "./user.schema";
@@ -55,6 +64,15 @@ export const tasks = pgTable(
             .defaultNow()
             .notNull(),
 
+        version: integer("version")
+            .default(1)
+            .notNull(),
+
+        deletedAt: timestamp("deleted_at"),
+
+        searchVector: tsvector("search_vector")
+            .generatedAlwaysAs((): SQL => sql`to_tsvector('english', ${tasks.title} || ' ' || coalesce(${tasks.description}, ''))`),
+
     },
     (table) => ({
         projectIndex: index("tasks_project_idx").on(
@@ -67,6 +85,15 @@ export const tasks = pgTable(
 
         statusIndex: index("tasks_status_idx").on(
             table.status
+        ),
+
+        deletedIndex: index("tasks_deleted_idx").on(
+            table.deletedAt
+        ),
+
+        searchVectorIndex: index("tasks_search_vector_idx").using(
+            "gin",
+            table.searchVector
         ),
 
     })

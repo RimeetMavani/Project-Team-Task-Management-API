@@ -37,6 +37,7 @@ export const authMiddleware = async (
 
         return reply.status(401).send({
             error: {
+                code: "UNAUTHORIZED",
                 message: "Unauthorized",
             },
         });

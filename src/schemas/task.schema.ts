@@ -15,7 +15,9 @@ export const createTaskSchema = z.object({
 });
 
 export const updateTaskSchema =
-    createTaskSchema.partial();
+    createTaskSchema.partial().extend({
+        version: z.number().int().min(1)
+    });
 
 export const taskQuerySchema = z.object({
     status: z.enum(["todo", "in_progress", "done"]).optional(),
@@ -25,6 +27,9 @@ export const taskQuerySchema = z.object({
     assigneeId: z.coerce.number().optional(),
 
     search: z.string().optional(),
+
+    dueDateFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format (YYYY-MM-DD)").optional(),
+    dueDateTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format (YYYY-MM-DD)").optional(),
 
     sortBy: z.enum(["created_at", "due_date", "priority"]).optional(),
 

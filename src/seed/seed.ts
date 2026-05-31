@@ -41,9 +41,9 @@ const createUsers = async (
             password,
 
             role:
-                i === 0
+                (i === 0
                     ? "admin"
-                    : "member",
+                    : "member") as "admin" | "member" | "viewer",
         });
     }
 
@@ -86,13 +86,13 @@ const createTasks = async (
         "todo",
         "in_progress",
         "done",
-    ];
+    ] as const;
 
     const priorities = [
         "low",
         "medium",
         "high",
-    ];
+    ] as const;
 
     for (let i = 0; i < 500; i++) {
         const project =

@@ -15,6 +15,7 @@ export const roleMiddleware = (
         if (!allowedRoles.includes(userRole)) {
             return reply.status(403).send({
                 error: {
+                    code: "FORBIDDEN",
                     message: "Forbidden",
                 },
             });
