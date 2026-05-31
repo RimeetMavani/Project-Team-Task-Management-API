@@ -33,10 +33,15 @@ export const comments = pgTable(
             .defaultNow()
             .notNull(),
 
+        deletedAt: timestamp("deleted_at"),
+
     },
     (table) => ({
         taskIndex: index("comments_task_idx").on(
             table.taskId
+        ),
+        deletedIndex: index("comments_deleted_idx").on(
+            table.deletedAt
         ),
     })
 );

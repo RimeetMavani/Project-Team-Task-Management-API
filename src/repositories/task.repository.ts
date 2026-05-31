@@ -1,9 +1,10 @@
 import { db } from "../db";
 import { tasks, projects } from "../db/schema";
-import { and, eq, ilike, desc, asc, count, inArray } from "drizzle-orm";
+import { and, eq, ilike, desc, asc, count, inArray, or, gte, lte, isNull } from "drizzle-orm";
 
-export const createTaskRepo = async (data: any) => {
-    const [task] = await db.insert(tasks).values(data).returning();
+export const createTaskRepo = async (data: any, tx?: any) => {
+    const client = tx || db;
+    const [task] = await client.insert(tasks).values(data).returning();
     return task;
 };
 
@@ -19,7 +20,9 @@ export const getTaskByIdRepo = async (
         .where(
             and(
                 eq(tasks.id, taskId),
-                eq(projects.organizationId, organizationId)
+                eq(projects.organizationId, organizationId),
+                isNull(tasks.deletedAt),
+                isNull(projects.deletedAt)
             )
         )
         .limit(1);
@@ -36,6 +39,7 @@ export const getTasksRepo = async ({
     const conditions = [];
 
     conditions.push(eq(tasks.projectId, projectId));
+    conditions.push(isNull(tasks.deletedAt));
 
     if (filters.status) {
         conditions.push(eq(tasks.status, filters.status));
@@ -49,9 +53,20 @@ export const getTasksRepo = async ({
         conditions.push(eq(tasks.assigneeId, filters.assigneeId));
     }
 
+    if (filters.dueDateFrom) {
+        conditions.push(gte(tasks.dueDate, filters.dueDateFrom));
+    }
+
+    if (filters.dueDateTo) {
+        conditions.push(lte(tasks.dueDate, filters.dueDateTo));
+    }
+
     if (filters.search) {
         conditions.push(
-            ilike(tasks.title, `%${filters.search}%`)
+            or(
+                ilike(tasks.title, `%${filters.search}%`),
+                ilike(tasks.description, `%${filters.search}%`)
+            )
         );
     }
 
@@ -87,33 +102,76 @@ export const getTasksRepo = async ({
 // UPDATE TASK
 export const updateTaskRepo = async (
     taskId: number,
-    data: any
+    data: any,
+    tx?: any
 ) => {
-    const [task] = await db
+    const client = tx || db;
+    const { version, ...updateFields } = data;
+
+    const [task] = await client
         .update(tasks)
         .set({
-            ...data,
+            ...updateFields,
             updatedAt: new Date(),
+            version: version + 1,
         })
-        .where(eq(tasks.id, taskId))
+        .where(
+            and(
+                eq(tasks.id, taskId),
+                eq(tasks.version, version)
+            )
+        )
         .returning();
 
-    return task;
+    return task || null;
 };
 
-// DELETE TASK
-export const deleteTaskRepo = async (taskId: number) => {
-    await db.delete(tasks).where(eq(tasks.id, taskId));
+// DELETE TASK (SOFT DELETE)
+export const deleteTaskRepo = async (taskId: number, tx?: any) => {
+    const client = tx || db;
+    await client
+        .update(tasks)
+        .set({ deletedAt: new Date() })
+        .where(eq(tasks.id, taskId));
 };
 
 //BULK UPDATE
-export const bulkUpdateTasksRepo = async (taskIds: number[], data: any) => {
-    return db
+export const bulkUpdateTasksRepo = async (taskIds: number[], data: any, tx?: any) => {
+    const client = tx || db;
+
+    const updateFields: any = {
+        updatedAt: new Date(),
+    };
+
+    if (data.status !== undefined) updateFields.status = data.status;
+    if (data.assigneeId !== undefined) updateFields.assigneeId = data.assigneeId;
+
+    return client
         .update(tasks)
-        .set({
-            ...data,
-            updatedAt: new Date(),
-        })
+        .set(updateFields)
         .where(inArray(tasks.id, taskIds))
         .returning();
 };
+
+export const countTasksInOrgRepo = async (
+    taskIds: number[],
+    organizationId: number
+) => {
+    const result = await db
+        .select({
+            count: count(),
+        })
+        .from(tasks)
+        .innerJoin(projects, eq(tasks.projectId, projects.id))
+        .where(
+            and(
+                inArray(tasks.id, taskIds),
+                eq(projects.organizationId, organizationId),
+                isNull(tasks.deletedAt),
+                isNull(projects.deletedAt)
+            )
+        );
+
+    return result[0]?.count || 0;
+};
+

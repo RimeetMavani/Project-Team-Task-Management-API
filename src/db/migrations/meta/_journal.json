@@ -15,6 +15,20 @@
       "when": 1780058070844,
       "tag": "0001_shallow_wild_pack",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1780211395975,
+      "tag": "0002_plain_agent_zero",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1780217337467,
+      "tag": "0003_secret_spirit",
+      "breakpoints": true
     }
   ]
 }

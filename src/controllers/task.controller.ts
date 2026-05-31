@@ -28,7 +28,8 @@ export const createTaskController = async (
     const task = await createTaskService(
         Number((req.params as any).projectId),
         body,
-        req.user.id
+        req.user.id,
+        req.user.organizationId
     );
 
     return reply.status(201).send({
@@ -47,7 +48,8 @@ export const getTasksController = async (
 
     const result = await getTasksService(
         Number((req.params as any).projectId),
-        query
+        query,
+        req.user.organizationId
     );
 
     return reply.send({
@@ -84,7 +86,7 @@ export const updateTaskController = async (
         req.body
     );
 
-    await updateTaskService(
+    const task = await updateTaskService(
         Number((req.params as any).id),
         req.user.organizationId,
         body,
@@ -101,14 +103,16 @@ export const bulkUpdateTaskController = async (
     req: FastifyRequest,
     reply: FastifyReply
 ) => {
-    const body = bulkUpdateSchema.parse(
+    const { taskIds, ...updateData } = bulkUpdateSchema.parse(
         req.body
     );
 
     const result =
         await bulkUpdateTaskService(
-            body.taskIds,
-            body
+            taskIds,
+            updateData,
+            req.user.organizationId,
+            req.user.id
         );
 
     return reply.send({

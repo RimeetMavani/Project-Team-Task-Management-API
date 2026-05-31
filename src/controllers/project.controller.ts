@@ -69,15 +69,13 @@ export const getProjectsController =
 
 export const getProjectByIdController =
     async (
-        request: FastifyRequest<{
-            Params: { id: string };
-        }>,
+        request: FastifyRequest,
         reply: FastifyReply
     ) => {
 
         const result =
             await getProjectByIdService(
-                Number(request.params.id),
+                Number((request.params as any).id),
                 request.user.organizationId
             );
 
@@ -88,9 +86,7 @@ export const getProjectByIdController =
 
 export const updateProjectController =
     async (
-        request: FastifyRequest<{
-            Params: { id: string };
-        }>,
+        request: FastifyRequest,
         reply: FastifyReply
     ) => {
 
@@ -101,7 +97,7 @@ export const updateProjectController =
 
         const result =
             await updateProjectService(
-                Number(request.params.id),
+                Number((request.params as any).id),
                 request.user.organizationId,
                 body
             );
@@ -113,14 +109,12 @@ export const updateProjectController =
 
 export const deleteProjectController =
     async (
-        request: FastifyRequest<{
-            Params: { id: string };
-        }>,
+        request: FastifyRequest,
         reply: FastifyReply
     ) => {
 
         await deleteProjectService(
-            Number(request.params.id),
+            Number((request.params as any).id),
             request.user.organizationId
         );
 

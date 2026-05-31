@@ -9,25 +9,37 @@ import {
 
 import { createActivityRepo } from "../repositories/activity.repository";
 import { AppError } from "../utils/app-error";
+import { getTaskByIdRepo } from "../repositories/task.repository";
 
 export const createCommentService = async (
     taskId: number,
     userId: number,
-    body: string
+    body: string,
+    organizationId: number
 ) => {
-    return db.transaction(async () => {
+    // Verify task belongs to user's organization
+    const task = await getTaskByIdRepo(taskId, organizationId);
+    if (!task) {
+        throw new AppError(
+            404,
+            "TASK_NOT_FOUND",
+            "Task not found"
+        );
+    }
+
+    return db.transaction(async (tx) => {
         const comment = await createCommentRepo({
             taskId,
             userId,
             body,
-        });
+        }, tx);
 
         await createActivityRepo({
             taskId,
             userId,
             action: "comment_added",
             details: body,
-        });
+        }, tx);
 
         return comment;
     });
@@ -36,8 +48,19 @@ export const createCommentService = async (
 export const getCommentsService = async (
     taskId: number,
     limit: number,
-    offset: number
+    offset: number,
+    organizationId: number
 ) => {
+    // Verify task belongs to user's organization
+    const task = await getTaskByIdRepo(taskId, organizationId);
+    if (!task) {
+        throw new AppError(
+            404,
+            "TASK_NOT_FOUND",
+            "Task not found"
+        );
+    }
+
     return getCommentsRepo(
         taskId,
         limit,
@@ -48,12 +71,23 @@ export const getCommentsService = async (
 export const deleteCommentService = async (
     commentId: number,
     currentUserId: number,
-    role: string
+    role: string,
+    organizationId: number
 ) => {
     const comment =
         await getCommentByIdRepo(commentId);
 
     if (!comment) {
+        throw new AppError(
+            404,
+            "COMMENT_NOT_FOUND",
+            "Comment not found"
+        );
+    }
+
+    // Verify comment's task belongs to user's organization
+    const task = await getTaskByIdRepo(comment.taskId, organizationId);
+    if (!task) {
         throw new AppError(
             404,
             "COMMENT_NOT_FOUND",

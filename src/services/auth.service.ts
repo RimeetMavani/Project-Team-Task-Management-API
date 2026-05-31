@@ -17,7 +17,7 @@ export const registerService = async (
 
     if (existingUser) {
         throw new AppError(
-            404,
+            409,
             "EMAIL_ALREADY_EXISTS",
             "Email already exists"
         );
@@ -26,7 +26,8 @@ export const registerService = async (
     return await db.transaction(async (tx) => {
         const organization =
             await createOrganizationRepo(
-                data.organizationName
+                data.organizationName,
+                tx
             );
 
         const hashedPassword =
@@ -38,7 +39,7 @@ export const registerService = async (
             email: data.email,
             password: hashedPassword,
             role: "admin",
-        });
+        }, tx);
 
         return user;
 

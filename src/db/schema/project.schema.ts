@@ -28,11 +28,15 @@ export const projects = pgTable(
             .defaultNow()
             .notNull(),
 
+        deletedAt: timestamp("deleted_at"),
 
     },
     (table) => ({
         orgIndex: index("projects_org_idx").on(
             table.organizationId
+        ),
+        deletedIndex: index("projects_deleted_idx").on(
+            table.deletedAt
         ),
     })
 );

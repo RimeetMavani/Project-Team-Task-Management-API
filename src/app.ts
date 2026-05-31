@@ -27,9 +27,7 @@ app.register(projectRoutes, {
     prefix: "/projects",
 });
 
-app.register(taskRoutes, {
-    prefix: "/tasks",
-});
+app.register(taskRoutes);
 
 app.register(commentRoutes);
 

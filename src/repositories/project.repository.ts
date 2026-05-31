@@ -3,12 +3,16 @@ import { db } from "../db";
 import {
     projects,
     tasks,
+    comments,
 } from "../db/schema";
 
 import {
     and,
     count,
+    desc,
     eq,
+    isNull,
+    inArray,
 } from "drizzle-orm";
 
 export const createProjectRepo = async (
@@ -28,19 +32,13 @@ export const getProjectsRepo = async (
     offset: number
 ) => {
     const data = await db.query.projects.findMany({
-        where: (projects, { eq }) =>
-            eq(
-                projects.organizationId,
-                organizationId
-            ),
-
+        where: and(
+            eq(projects.organizationId, organizationId),
+            isNull(projects.deletedAt)
+        ),
         limit,
         offset,
-
-        orderBy: (projects, { desc }) => [
-            desc(projects.createdAt),
-        ],
-
+        orderBy: [desc(projects.createdAt)],
     });
 
     const [totalResult] = await db
@@ -49,7 +47,10 @@ export const getProjectsRepo = async (
         })
         .from(projects)
         .where(
-            eq(projects.organizationId, organizationId)
+            and(
+                eq(projects.organizationId, organizationId),
+                isNull(projects.deletedAt)
+            )
         );
 
     return {
@@ -63,16 +64,11 @@ export const getProjectByIdRepo = async (
     organizationId: number
 ) => {
     return db.query.projects.findFirst({
-        where: (projects, { and, eq }) =>
-            and(
-                eq(projects.id, projectId),
-
-                eq(
-                    projects.organizationId,
-                    organizationId
-                )
-            ),
-
+        where: and(
+            eq(projects.id, projectId),
+            eq(projects.organizationId, organizationId),
+            isNull(projects.deletedAt)
+        ),
     });
 };
 
@@ -90,11 +86,37 @@ export const updateProjectRepo = async (
 };
 
 export const deleteProjectRepo = async (
-    projectId: number
+    projectId: number,
+    tx?: any
 ) => {
-    await db
-        .delete(projects)
+    const client = tx || db;
+    const now = new Date();
+
+    // 1. Soft delete the project
+    await client
+        .update(projects)
+        .set({ deletedAt: now })
         .where(eq(projects.id, projectId));
+
+    // 2. Soft delete all tasks in the project
+    await client
+        .update(tasks)
+        .set({ deletedAt: now })
+        .where(eq(tasks.projectId, projectId));
+
+    // 3. Soft delete comments associated with those tasks
+    const subTasks = await client
+        .select({ id: tasks.id })
+        .from(tasks)
+        .where(eq(tasks.projectId, projectId));
+
+    const taskIds = subTasks.map((t: any) => t.id);
+    if (taskIds.length > 0) {
+        await client
+            .update(comments)
+            .set({ deletedAt: now })
+            .where(inArray(comments.taskId, taskIds));
+    }
 };
 
 export const getTaskCountsRepo = async (

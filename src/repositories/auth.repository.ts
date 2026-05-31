@@ -1,4 +1,5 @@
 import { db } from "../db";
+import { eq } from "drizzle-orm";
 
 import {
     organizations,
@@ -6,9 +7,11 @@ import {
 } from "../db/schema";
 
 export const createOrganizationRepo = async (
-    name: string
+    name: string,
+    tx?: any
 ) => {
-    const [organization] = await db
+    const client = tx || db;
+    const [organization] = await client
         .insert(organizations)
         .values({ name })
         .returning();
@@ -17,9 +20,11 @@ export const createOrganizationRepo = async (
 };
 
 export const createUserRepo = async (
-    data: any
+    data: any,
+    tx?: any
 ) => {
-    const [user] = await db
+    const client = tx || db;
+    const [user] = await client
         .insert(users)
         .values(data)
         .returning();
@@ -31,8 +36,7 @@ export const findUserByEmailRepo = async (
     email: string
 ) => {
     const user = await db.query.users.findFirst({
-        where: (users, { eq }) =>
-            eq(users.email, email),
+        where: eq(users.email, email),
     });
 
     return user;

@@ -1,9 +1,10 @@
 import { db } from "../db";
 import { comments } from "../db/schema";
-import { eq, count, desc } from "drizzle-orm";
+import { eq, count, desc, and, isNull } from "drizzle-orm";
 
-export const createCommentRepo = async (data: any) => {
-    const [comment] = await db
+export const createCommentRepo = async (data: any, tx?: any) => {
+    const client = tx || db;
+    const [comment] = await client
         .insert(comments)
         .values(data)
         .returning();
@@ -17,7 +18,10 @@ export const getCommentsRepo = async (
     offset: number
 ) => {
     const data = await db.query.comments.findMany({
-        where: eq(comments.taskId, taskId),
+        where: and(
+            eq(comments.taskId, taskId),
+            isNull(comments.deletedAt)
+        ),
         limit,
         offset,
         orderBy: [desc(comments.createdAt)],
@@ -28,7 +32,12 @@ export const getCommentsRepo = async (
             count: count(),
         })
         .from(comments)
-        .where(eq(comments.taskId, taskId));
+        .where(
+            and(
+                eq(comments.taskId, taskId),
+                isNull(comments.deletedAt)
+            )
+        );
 
     return {
         data,
@@ -40,7 +49,10 @@ export const getCommentByIdRepo = async (
     commentId: number
 ) => {
     return db.query.comments.findFirst({
-        where: eq(comments.id, commentId),
+        where: and(
+            eq(comments.id, commentId),
+            isNull(comments.deletedAt)
+        ),
     });
 };
 
@@ -48,6 +60,7 @@ export const deleteCommentRepo = async (
     commentId: number
 ) => {
     await db
-        .delete(comments)
+        .update(comments)
+        .set({ deletedAt: new Date() })
         .where(eq(comments.id, commentId));
 };

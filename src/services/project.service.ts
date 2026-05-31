@@ -8,6 +8,7 @@ import {
 } from "../repositories/project.repository";
 
 import { AppError } from "../utils/app-error";
+import { db } from "../db";
 
 export const createProjectService =
     async (
@@ -108,6 +109,7 @@ export const deleteProjectService =
             );
         }
 
-        await deleteProjectRepo(projectId);
-
+        await db.transaction(async (tx) => {
+            await deleteProjectRepo(projectId, tx);
+        });
     };
